@@ -18,18 +18,17 @@ class KnowledgeGraph(object):
     """
 
     def __init__(self, spo_files, tokenizer='', predicate=False):
-        self.Using_pkuseg= False
+        self.Using_pkuseg = False
+        self.predicate = predicate
+        self.spo_file_paths = [config.KGS.get(f, f) for f in spo_files]
+        self.lookup_table = self._create_lookup_table()
+        self.segment_vocab = list(self.lookup_table.keys()) + config.NEVER_SPLIT_TAG
+        self.special_tags = set(config.NEVER_SPLIT_TAG)
         if not tokenizer:
             self.Using_pkuseg = True
             self.tokenizer = pkuseg.pkuseg(model_name="default", postag=False, user_dict=self.segment_vocab)
         else:
             self.tokenizer = tokenizer
-        self.predicate = predicate
-        self.spo_file_paths = [config.KGS.get(f, f) for f in spo_files]
-        self.lookup_table = self._create_lookup_table()
-        self.segment_vocab = list(self.lookup_table.keys()) + config.NEVER_SPLIT_TAG
-
-        self.special_tags = set(config.NEVER_SPLIT_TAG)
 
     def _create_lookup_table(self):
         lookup_table = {}
@@ -44,7 +43,7 @@ class KnowledgeGraph(object):
                             subj = ' '.join(self.tokenizer.tokenize(subj))
                             pred = ' '.join(self.tokenizer.tokenize(pred))
                             obje = ' '.join(self.tokenizer.tokenize(obje))
-                    except:
+                    except Exception:
                         print("[KnowledgeGraph] Bad spo:", line)
                     if self.predicate:
                         value = pred +' '+ obje
@@ -84,54 +83,6 @@ class KnowledgeGraph(object):
 
             all_tokens = []
             all_entities = []
-            ''' 
-            for token in split_sent:
-                keys = [x if token in x else '' for x in self.lookup_table.keys()]
-                keys = [x for x in keys if x != '']
-                if len(keys) >1:
-                    key = keys[0]
-                else: key = token
-                entities = list(self.lookup_table.get(key, []))[:max_entities]
-                sent_tree.append((token, entities))
-                all_tokens.append(token)
-                all_entities.append(entities)
-
-                if token in self.special_tags:
-                    token_pos_idx = [pos_idx+1]
-                    token_abs_idx = [abs_idx+1]
-                else:
-                    token_pos_idx = [pos_idx+i for i in range(1, len(token)+1)]
-                    token_abs_idx = [abs_idx+i for i in range(1, len(token)+1)]
-                abs_idx = token_abs_idx[-1]
-
-                entities_pos_idx = []
-                entities_abs_idx = []
-                for ent in entities:
-                    ent_pos_idx = [token_pos_idx[-1] + i for i in range(1, len(ent)+1)]
-                    entities_pos_idx.append(ent_pos_idx)
-                    ent_abs_idx = [abs_idx + i for i in range(1, len(ent)+1)]
-                    abs_idx = ent_abs_idx[-1]
-                    entities_abs_idx.append(ent_abs_idx)
-
-                pos_idx_tree.append((token_pos_idx, entities_pos_idx))
-                pos_idx = token_pos_idx[-1]
-                abs_idx_tree.append((token_abs_idx, entities_abs_idx))
-                abs_idx_src += token_abs_idx
-
-            #  combine word group
-            for count,sent in enumerate(sent_tree):
-                if count == 0:
-                    continue
-                else:
-                    if (all_entities[count] == all_entities[count-1]) and all_entities[count] :
-                        all_entities.pop(count)
-                        all_tokens[count-1]= all_tokens[count-1]+all_tokens[count]
-                        all_tokens.pop(count)
-                        sent_tree[count-1][0] = '' +  sent_tree[count-1][0] + ' ' + sent_tree[count][0]
-                        sent_tree.pop(count)
-                
-                '''
-            
 
 ######################################################################################
             token_group = []

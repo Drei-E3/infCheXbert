@@ -1,9 +1,11 @@
-torch>=1.0
-argparse==1.1
+torch>=2.2
+transformers>=4.40
+tokenizers>=0.19
+pkuseg>=0.0.25
+numpy<2
 pandas
-matplotlib
 scikit-learn
+scipy
+matplotlib
 Flask
 requests
-numpy
-scipy

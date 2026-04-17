@@ -152,9 +152,9 @@ def add_knowledge_worker(params):
                 mask = [1 if t != PAD_TOKEN else 0 for t in tokens]
 
                 dataset.append((token_ids, label, mask, pos, vm))
-                
-            
-        except:
+
+
+        except Exception:
             print("Error line: ", line)
     return dataset
 
@@ -264,7 +264,7 @@ def main():
                 for i,label_set in enumerate(labels_sets):
                     label = int(line[label_columns[label_names[i]]])
                     label_set.add(label)
-            except:
+            except Exception:
                 pass
     labels_nums = [len(labels_set) for labels_set in labels_sets] 
 
@@ -284,7 +284,7 @@ def main():
         # Load or initialize parameters.
         if args.pretrained_model_path is not None:
             # Initialize with pretrained model.
-            model.load_state_dict(torch.load(args.pretrained_model_path), strict=False)  
+            model.load_state_dict(torch.load(args.pretrained_model_path, weights_only=True), strict=False)
         else:
             # Initialize with normal distribution.
             for n, p in list(model.named_parameters()):
@@ -404,7 +404,7 @@ def main():
                 with torch.inference_mode():
                     try:
                         loss, logits = model(input_ids_batch, label_ids_batch, mask_ids_batch, pos_ids_batch, vms_batch)
-                    except:
+                    except Exception:
                         print(input_ids_batch)
                         print(input_ids_batch.size())
                         print(vms_batch)
@@ -419,14 +419,15 @@ def main():
                 correct += torch.sum(pred == gold).item()
         
             if is_test:
-                print("Confusion matrix of {label_name}:")
+                print(f"Confusion matrix of {label_name}:")
                 print(confusion)
                 print("Report precision, recall, and f1:")
-            
+
             for i in range(confusion.size()[0]):
                 p = confusion[i,i].item()/confusion[i,:].sum().item()
                 r = confusion[i,i].item()/confusion[:,i].sum().item()
-                f1 = 2*p*r / (p+r)
+                denom = (p + r)
+                f1 = 2 * p * r / denom if denom > 0 else 0.0
                 if i == 1:
                     label_1_f1 = f1
                 print("labelsname: {}, Label_value {}: {:.3f}, {:.3f}, {:.3f}".format(label_name,i,p,r,f1))
@@ -560,16 +561,15 @@ def main():
     print("Batch size: ", batch_size)
     print("The number of training instances:", instances_num)
 
-    param_optimizer = list(model.named_parameters())
-    no_decay = ['bias', 'gamma', 'beta']
-    optimizer_grouped_parameters = [
-                {'params': [p for n, p in param_optimizer if not any(nd in n for nd in no_decay)], 'weight_decay_rate': 0.01},
-                {'params': [p for n, p in param_optimizer if any(nd in n for nd in no_decay)], 'weight_decay_rate': 0.0}
-    ]
-    optimizer = BertAdam(optimizer_grouped_parameters, lr=args.learning_rate, warmup=args.warmup, t_total=train_steps)
-
-    
     for counter, model in enumerate(models):
+        param_optimizer = list(model.named_parameters())
+        no_decay = ['bias', 'gamma', 'beta']
+        optimizer_grouped_parameters = [
+                    {'params': [p for n, p in param_optimizer if not any(nd in n for nd in no_decay)], 'weight_decay_rate': 0.01},
+                    {'params': [p for n, p in param_optimizer if any(nd in n for nd in no_decay)], 'weight_decay_rate': 0.0}
+        ]
+        optimizer = BertAdam(optimizer_grouped_parameters, lr=args.learning_rate, warmup=args.warmup, t_total=train_steps)
+
         total_loss = 0.
         result = 0.0
         best_result = 0.0
@@ -617,9 +617,9 @@ def main():
         print("Final evaluation on the evaluation dataset.")
 
         if torch.cuda.device_count() > 1:
-            model.module.load_state_dict(torch.load(args.output_model_path))
+            model.module.load_state_dict(torch.load(args.output_model_path, weights_only=True))
         else:
-            model.load_state_dict(torch.load(args.output_model_path))
+            model.load_state_dict(torch.load(args.output_model_path, weights_only=True))
         evaluate(args, True,label_id=counter)
 
 

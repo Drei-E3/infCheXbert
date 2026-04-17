@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-This model uses [K-BERT](https://github.com/autoliuweijie/K-BERT) architecture and [UER](https://github.com/dbiir/UER-py) framework. In addition you can use it als multiclassification with multiple labels now. You can also use Pretrained models with transformer achitecture from huggingface just runing [convert_bert_from_huggingface_to_uer.py](convert_bert_from_huggingface_to_uer.py) 
+This model uses [K-BERT](https://github.com/autoliuweijie/K-BERT) architecture and [UER](https://github.com/dbiir/UER-py) framework. In addition you can use it as multi-label classification with multiple labels now. You can also use Pretrained models with transformer architecture from huggingface just running [convert_bert_from_huggingface_to_uer.py](convert_bert_from_huggingface_to_uer.py) 
 
 ```sh
 python3 run convert_bert_from_huggingface_to_uer.py \
@@ -24,7 +24,7 @@ python3 run convert_bert_from_huggingface_to_uer.py \
     --input_model_path {./path_of_model_trained} \
     # any place you want to save
     --output_model_path {any place you want put} \
-    # should consist with layers_num in arguments of infCheXbert_model.ipynb. default 12
+    # should be consistent with layers_num in arguments of infCheXbert_model.ipynb. default 12
     --layer_num 12 
 ```
 

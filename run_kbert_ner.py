@@ -174,7 +174,7 @@ def main():
     # Load or initialize parameters.
     if args.pretrained_model_path is not None:
         # Initialize with pretrained model.
-        model.load_state_dict(torch.load(args.pretrained_model_path), strict=False)  
+        model.load_state_dict(torch.load(args.pretrained_model_path, weights_only=True), strict=False)
     else:
         # Initialize with normal distribution.
         for n, p in list(model.named_parameters()):
@@ -412,9 +412,9 @@ def main():
     print("Final evaluation on test dataset.")
 
     if torch.cuda.device_count() > 1:
-        model.module.load_state_dict(torch.load(args.output_model_path))
+        model.module.load_state_dict(torch.load(args.output_model_path, weights_only=True))
     else:
-        model.load_state_dict(torch.load(args.output_model_path))
+        model.load_state_dict(torch.load(args.output_model_path, weights_only=True))
 
     evaluate(args, True)
 
